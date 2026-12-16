@@ -15,7 +15,7 @@
     "angular",
     "angular 17",
     "electron",
-    "electron 30",
+    "electron 45",
     "nodejs",
     "typescript",
     "jest",
@@ -143,7 +143,7 @@
     "babel-jest": "30.0.5",
     "concurrently": "9.2.0",
     "conventional-changelog-cli": "5.0.0",
-    "electron": "36.8.1",
+    "electron": "45.7.0",
     "electron-builder": "26.8.1",
     "electron-debug": "4.1.0",
     "electron-reloader": "1.2.3",
@@ -173,7 +173,7 @@
     "wait-on": "8.0.3"
   },
   "engines": {
-    "node": ">= 16.14.0 || >= 18.10.0"
+    "node": ">= 22.12.0"
   },
   "browserslist": [
     "chrome 114"
