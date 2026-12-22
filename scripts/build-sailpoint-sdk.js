@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 /**
- * Builds the SailPoint SDK wrapper files for all three layers (Electron main,
- * Express/web server, Angular renderer).
+ * Builds the SailPoint SDK wrapper files for the Electron main process, the
+ * preload script, and the Angular renderer.
  *
  * Approach (SDK v2.x):
  *   The generated wrappers are produced by INTROSPECTING the installed
@@ -31,7 +31,6 @@ const RENDER_MAP = [
   { template: 'electron-sdk-wrapper.mustache', output: 'app/sailpoint-sdk/sailpoint-sdk.ts' },
   { template: 'electron-icp-handlers.mustache', output: 'app/sailpoint-sdk/ipc-handlers.ts' },
   { template: 'electron-preload.mustache', output: 'app/sailpoint-sdk/sdk-preload.ts' },
-  { template: 'web-sdk-wrapper.mustache', output: 'server/sailpoint-sdk-web.ts' },
   { template: 'sailpoint-sdk-service.mustache', output: 'projects/sailpoint-components/src/lib/sailpoint-sdk.service.ts' },
 ];
 

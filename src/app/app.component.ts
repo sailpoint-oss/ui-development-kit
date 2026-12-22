@@ -88,11 +88,8 @@ export class AppComponent implements OnDestroy, OnInit {
         this.sidenavOpened = !this.isSmallScreen;
       });
 
-    // Platform-specific logging
-    if (electronService.getApi().isElectron) {
-      console.log('Run in electron');
-    } else {
-      console.log('Run in browser');
+    if (!electronService.isElectron) {
+      console.warn('Not running in Electron. Features that need the Electron API will not work.');
     }
 
 

@@ -1,6 +1,5 @@
-import { Component, OnInit, Inject, OnDestroy, inject, DOCUMENT } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy, DOCUMENT } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { ConnectionService } from '../services/connection.service';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,9 +24,7 @@ import { IdentityProfilesComponent } from './dashboard-cards/identity-profiles/i
 import { ShortcutsComponent } from './dashboard-cards/shortcuts/shortcuts.component';
 import { ElectronApiFactoryService } from 'sailpoint-components';
 
-import { WebAuthComponent, AuthEvent } from '../web-auth/web-auth.component';
 import { GenericDialogComponent, OAuthDialogComponent, OAuthDialogData } from 'sailpoint-components'
-import { environment } from '../../environments/environment';
 
 
 type AuthMethods = "oauth" | "pat";
@@ -58,7 +55,6 @@ type ComponentState = {
   actualTenant: Tenant;
   showEnvironmentDetails: boolean;
   oauthValidationStatus: OAuthValidationStatus;
-  isWebMode: boolean;
   oauthInProgress: boolean;
 }
 
@@ -87,7 +83,6 @@ type ComponentState = {
     MatSnackBarModule,
     FormsModule,
     SharedModule,
-    WebAuthComponent,
     OAuthDialogComponent
   ]
 })
@@ -116,7 +111,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     actualTenant: this.defaultTenant,
     showEnvironmentDetails: false,
     oauthValidationStatus: 'unknown',
-    isWebMode: false,
     oauthInProgress: false
   }
 
@@ -127,8 +121,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   oauthTtl: number | null = null;
   oauthTimeoutId: ReturnType<typeof setTimeout> | undefined = undefined;
 
-  private http = inject(HttpClient);
-
   constructor(
     private router: Router,
     private connectionService: ConnectionService,
@@ -136,11 +128,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private electronService: ElectronApiFactoryService,
     @Inject(DOCUMENT) private document: Document
-  ) { 
-    // Check if running in web mode - use isElectron getter
-    this.state.isWebMode = !this.electronService.isElectron;
-
-  }
+  ) {}
 
 
   ngOnInit(): void {
@@ -154,9 +142,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (this.state.isConnected) {
       void this.checkSessionStatus();
     }
-
-    // In web mode, the WebAuthComponent will handle login status checks and OAuth callbacks
-    // No need to duplicate that logic here
 
     this.state.loading = false;
 
@@ -185,34 +170,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // In web mode, check if the user is already logged in
-  async checkLoginStatus(): Promise<void> {
-    if (!this.state.isWebMode) return;
-
-    try {
-      const apiUrl = environment.webApiUrl || '/api';
-      const status = await this.http.get<any>(`${apiUrl}/auth/login-status`, {
-        withCredentials: true
-      }).toPromise();
-      
-      if (status.isLoggedIn && status.environment) {
-        // Update connection state
-        this.connectionService.connectedSubject$.next({ 
-          connected: true, 
-          name: status.environment 
-        });
-        this.state.isConnected = true;
-        this.state.name = status.environment;
-      
-      }
-    } catch (error) {
-      console.error('Error checking login status:', error);
-    }
-  }
-
   // Tenant Methods:
   async loadTenants(): Promise<void> {
-    if (this.state.isWebMode) return;
     try {
       const tenants = await this.electronService.getApi().getTenants();
       this.state.tenants = tenants;
@@ -305,8 +264,6 @@ export class HomeComponent implements OnInit, OnDestroy {
         }
 
         if (loginResult.success) {
-          // For web mode with OAuth, we need to redirect to the authorization server
-
           const tokenDetails = await this.electronService.getApi().getCurrentTokenDetails(this.state.actualTenant.name);
           if (tokenDetails.error || !tokenDetails.tokenDetails) {
             this.showSnackbar(`Failed to get token details. Please check your configuration and try again. \n\n${tokenDetails.error}`);
@@ -348,48 +305,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Handle auth events from WebAuthComponent
-  handleAuthEvent(event: AuthEvent): void {
-    console.log('Auth event received:', event);
-    
-    if (event.success) {
-      // Update connection state on successful auth
-      this.state.isConnected = true;
-      this.state.name = event.username || 'User';
-      this.connectionService.connectedSubject$.next({ 
-        connected: true, 
-        name: event.username || 'User' 
-      });
-      if (event.username) {
-        this.showSnackbar(`Successfully authenticated as ${event.username}`);
-      }
-    } else {
-      // Handle logout or auth failure
-      this.state.isConnected = false;
-      this.state.name = '';
-      this.connectionService.connectedSubject$.next({ connected: false });
-      if (event.message) {
-        this.showSnackbar(event.message);
-      }
-    }
-  }
-
   async disconnectFromISC(): Promise<void> {
-    if (this.state.isWebMode) {
-      // Call logout endpoint for web mode
-      try {
-        const apiUrl = environment.webApiUrl || '/api';
-        await this.http.post(`${apiUrl}/auth/logout`, {}, {
-          withCredentials: true
-        }).toPromise();
-      } catch (error) {
-        console.error('Error during web logout:', error);
-      }
-    } else {
-      // Regular electron mode logout
-      await this.electronService.getApi().disconnectFromISC();
-    }
-    
+    await this.electronService.getApi().disconnectFromISC();
+
     this.state.isConnected = false;
     this.connectionService.connectedSubject$.next({ connected: false });
   }
@@ -721,11 +639,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   async browseCaCertFile(): Promise<void> {
-    if (this.state.isWebMode) {
-      this.showSnackbar('File browsing is not available in web mode. Please enter the full file path manually.');
-      return;
-    }
-
     try {
       const result = await this.electronService.getApi().browseForFile();
       

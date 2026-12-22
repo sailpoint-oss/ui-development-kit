@@ -7,12 +7,12 @@
  *
  * Applies two targeted patches that cannot be expressed generically in Mustache:
  *
- * 1. importSpConfig (electron + web)
+ * 1. importSpConfig (electron)
  *    The generated SDK sets `Content-Type: multipart/form-data` WITHOUT the
  *    boundary token, causing a 400 from the server.  Passing null tells Axios
  *    to remove the override so it can compute the correct boundary itself.
  *
- * 2. createUploadedConfiguration (electron + web)
+ * 2. createUploadedConfiguration (electron)
  *    Axios in the Electron main process cannot reliably handle native Node.js
  *    FormData, and File objects lose their Blob prototype methods when transferred
  *    over Electron IPC structured clone.  The replacement implementation uses
@@ -209,49 +209,6 @@ function patchElectronSdk(filePath) {
 }
 
 // ---------------------------------------------------------------------------
-// Web wrapper  (server/sailpoint-sdk-web.ts)
-// ---------------------------------------------------------------------------
-
-function patchWebSdk(filePath) {
-    if (!fs.existsSync(filePath)) {
-        console.warn('  \u26a0\ufe0f  File not found, skipping: ' + filePath);
-        return;
-    }
-
-    let content = readFile(filePath);
-
-    // 1. importSpConfig — Content-Type null fix (idempotent)
-    content = patchImportSpConfig(content);
-
-    // 2. Override sdkFunctionsObject.createUploadedConfiguration and update
-    //    the sdkFunctions Map so executeSdkMethod routes to the new impl.
-    if (!content.includes(PATCH_MARKER)) {
-        const WEB_OVERRIDE = [
-            '',
-            '// =========================================================================',
-            '// ' + PATCH_MARKER + ' \u2014 do not edit manually.',
-            '// Re-run `npm run build:sdk` to regenerate with these patches applied.',
-            '// =========================================================================',
-            '',
-            '// Override: replace the generated stub with a fetch-based implementation.',
-            'sdkFunctionsObject.createUploadedConfigurationV1 = async (',
-            '    requestParameters: configurationHubTypes.ConfigurationHubApiCreateUploadedConfigurationV1Request,',
-            '    apiConfig: sdk.Configuration',
-            '): Promise<ApiResponse<configurationHubTypes.BackupResponse>> => {',
-            CUSTOM_IMPL,
-            '};',
-            '// Keep the Map in sync so executeSdkMethod routes to the new implementation.',
-            "sdkFunctions.set('createUploadedConfigurationV1', sdkFunctionsObject.createUploadedConfigurationV1 as any);",
-            '',
-        ].join('\n');
-
-        content += WEB_OVERRIDE;
-    }
-
-    writeFile(filePath, content);
-}
-
-// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
@@ -259,6 +216,5 @@ console.log('Running postscript patches...');
 
 const root = path.join(__dirname, '..');
 patchElectronSdk(path.join(root, 'app',    'sailpoint-sdk', 'sailpoint-sdk.ts'));
-patchWebSdk(     path.join(root, 'server', 'sailpoint-sdk-web.ts'));
 
 console.log('Postscript complete.');
