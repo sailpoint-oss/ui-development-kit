@@ -57,8 +57,11 @@ export interface ElectronAPIInterface {
   // Connector Customizer Deployment
   uploadCustomizer: (githubRepoUrl: string, customizerName?: string) => Promise<CustomizerDeploymentResponse>;
   
-  // SailPoint SDK functions
-  // These are dynamically added and would need to be proxied through the web service
+  // SailPoint SDK (use SailPointSDKService instead of calling these directly)
+  sdkMethods: string[];
+  sdkInvoke: (method: string, requestParameters?: unknown) => Promise<unknown>;
+
+  // Methods added by other preload modules
   [key: string]: any;
 }
 

@@ -4,22 +4,10 @@ const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 /**
  * Custom angular webpack configuration
  */
-module.exports = (config, options) => {
-    config.target = 'electron-renderer';
-
-    if (options.fileReplacements) {
-        for(let fileReplacement of options.fileReplacements) {
-            if (fileReplacement.replace !== 'src/environments/environment.ts') {
-                continue;
-            }
-
-            let fileReplacementParts = fileReplacement['with'].split('.');
-            if (fileReplacementParts.length > 1 && ['web'].indexOf(fileReplacementParts[1]) >= 0) {
-                config.target = 'web';
-            }
-            break;
-        }
-    }
+module.exports = (config) => {
+    // The renderer runs with contextIsolation, so it has no Node.js `require`.
+    // Build it for the browser and use window.electronAPI to reach the main process.
+    config.target = 'web';
 
     config.plugins = [
         ...config.plugins,
