@@ -76,38 +76,6 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ]
-            },
-            "web": {
-              "optimization": false,
-              "outputHashing": "none",
-              "sourceMap": true,
-              "namedChunks": false,
-              "aot": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": false,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.web.ts"
-                }
-              ]
-            },
-            "web-production": {
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.web.prod.ts"
-                }
-              ]
             }
           }
         },
@@ -123,13 +91,6 @@
             },
             "production": {
               "buildTarget": "angular-electron:build:production"
-            },
-            "web": {
-              "buildTarget": "angular-electron:build:web",
-              "proxyConfig": "proxy.conf.json"
-            },
-            "web-production": {
-              "buildTarget": "angular-electron:build:web-production"
             }
           }
         },

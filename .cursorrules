@@ -4,7 +4,7 @@ This file provides rules and patterns for Cursor AI when working with the SailPo
 
 ## Creating New API Endpoints / Electron IPC Handlers
 
-When creating new endpoints that need to communicate between the Angular frontend and Electron main process, you MUST follow the 5-step pattern documented at: https://developer.sailpoint.com/docs/tools/ui-development-kit/extending-services
+When creating new endpoints that need to communicate between the Angular frontend and Electron main process, you MUST follow the pattern below. It is also documented at: https://developer.sailpoint.com/docs/tools/ui-development-kit/extending-services
 
 ### Step-by-Step Pattern
 
@@ -59,7 +59,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
 #### Step 3: Add Type Definition to ElectronAPIInterface
 
-**File:** `projects/sailpoint-components/src/lib/services/web-api.service.ts`
+**File:** `projects/sailpoint-components/src/lib/services/electron-api.types.ts`
 
 Add the method signature to the `ElectronAPIInterface`:
 
@@ -84,26 +84,7 @@ export type MyNewMethodResponse = {
 };
 ```
 
-#### Step 4: Implement the Web API Fallback (Optional but Recommended)
-
-**File:** `projects/sailpoint-components/src/lib/services/web-api.service.ts`
-
-If the application should work in web mode (without Electron), implement the web version:
-
-```typescript
-export class WebApiService implements ElectronAPIInterface {
-  // ... existing methods ...
-  
-  async myNewMethod(param1: string, param2?: number): Promise<MyNewMethodResponse> {
-    // Implement web-compatible version or proxy through backend
-    return this.apiCall<MyNewMethodResponse>('my-new-method', 'POST', { param1, param2 });
-  }
-}
-```
-
-**Note:** The `apiCall` method proxies requests to the backend server defined in the `server/` directory.
-
-#### Step 5: Use the API in Angular Components
+#### Step 4: Use the API in Angular Components
 
 **File:** Any Angular component or service (e.g., `*.component.ts`)
 
@@ -179,7 +160,7 @@ app/
 
 projects/sailpoint-components/src/lib/
 ├── services/
-│   └── web-api.service.ts       # Interface + Web implementation
+│   └── electron-api.types.ts    # ElectronAPIInterface and shared types
 ├── my-feature/                  # Angular component
 │   ├── my-feature.component.ts
 │   ├── my-feature.component.html
@@ -345,10 +326,9 @@ All Material components automatically respect the app's theme configuration. Use
 ❌ **Don't** mix Angular Material with other UI frameworks (Bootstrap, PrimeNG, etc.)
 ❌ **Don't** create custom components for functionality Material already provides
 
-✅ **Do** follow the 5-step pattern consistently
+✅ **Do** follow the 4-step pattern consistently
 ✅ **Do** use TypeScript types for all parameters and returns
 ✅ **Do** handle errors gracefully with informative messages
-✅ **Do** test both Electron and Web modes if supporting both
 ✅ **Do** use Angular Material components for all UI elements where possible
 ✅ **Do** import Material modules in the component's `imports` array
 ✅ **Do** follow Material Design principles for custom styling
@@ -361,9 +341,8 @@ All Material components automatically respect the app's theme configuration. Use
 |------|------|-------------|
 | 1 | `app/main.ts` | `ipcMain.handle('channel-name', ...)` |
 | 2 | `app/preload.ts` | `methodName: () => ipcMain.invoke('channel-name', ...)` |
-| 3 | `projects/.../web-api.service.ts` | Interface method signature |
-| 4 | `projects/.../web-api.service.ts` | Web implementation (optional) |
-| 5 | `*.component.ts` | `this.apiFactory.getApi().methodName()` |
+| 3 | `projects/.../electron-api.types.ts` | Interface method signature |
+| 4 | `*.component.ts` | `this.apiFactory.getApi().methodName()` |
 
 
 

@@ -10,10 +10,10 @@ import {
   ColabTopicRawResponse,
   ColabTopicResponse,
   DiscourseUserTitleResponse
-} from '../../services/web-api.service';
+} from '../../services/electron-api.types';
 
 // Re-export types for convenience
-export { FilterConfig, ColabPost, ColabCategory } from '../../services/web-api.service';
+export { FilterConfig, ColabPost, ColabCategory } from '../../services/electron-api.types';
 
 // Additional types used internally
 export interface DiscourseUser {
@@ -77,9 +77,8 @@ export const DEPLOYABLE_CATEGORIES: ColabCategory[] = [
 /**
  * Service for interacting with the SailPoint Developer Community Discourse forum.
  * 
- * This service uses the ElectronApiFactoryService to work in both Electron and Web modes:
- * - In Electron mode: Uses IPC handlers that make requests from the main process
- * - In Web mode: Makes direct HTTP requests to the Discourse API
+ * This service uses the ElectronApiFactoryService. IPC handlers in the Electron main
+ * process send the requests to the Discourse API.
  * 
  * Following the pattern documented at:
  * https://developer.sailpoint.com/docs/tools/ui-development-kit/extending-services

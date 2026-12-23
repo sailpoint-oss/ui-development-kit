@@ -1,43 +1,27 @@
 import { Injectable } from '@angular/core';
 import { ElectronService } from './electron.service';
-import { WebApiService, ElectronAPIInterface } from './web-api.service';
+import { ElectronAPIInterface } from './electron-api.types';
 
 /**
- * A simple service that provides API access for both Electron and Web environments.
+ * Gives typed access to the API that the Electron preload script exposes.
  */
 @Injectable({
   providedIn: 'root'
 })
 export class ElectronApiFactoryService {
+  constructor(private electronService: ElectronService) {}
+
   /**
-   * Get the appropriate API based on environment
+   * Get the Electron API (window.electronAPI).
    */
   public getApi(): ElectronAPIInterface {
-    if (this.electronService.isElectron) {
-      return this.electronService.electronAPI as ElectronAPIInterface;
-    } else {
-      return this.webApiService;
-    }
+    return this.electronService.electronAPI as ElectronAPIInterface;
   }
-  
+
   /**
    * Check if running in Electron environment
    */
   public get isElectron(): boolean {
     return this.electronService.isElectron;
-  }
-  
-  constructor(
-    private electronService: ElectronService,
-    private webApiService: WebApiService
-  ) {}
-  
-  /**
-   * Configure the web API URL (only applies to web mode)
-   */
-  configureApiUrl(url: string): void {
-    if (!this.electronService.isElectron) {
-      this.webApiService.setApiUrl(url);
-    }
   }
 }

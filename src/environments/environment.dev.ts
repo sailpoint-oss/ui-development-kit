@@ -3,7 +3,5 @@ export const APP_CONFIG = {
   environment: 'DEV'
 };
 export const environment = {
-  production: false,
-  web: false,
-  webApiUrl: null
+  production: false
 };

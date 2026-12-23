@@ -26,7 +26,7 @@ export class ElectronService {
         console.error('Electron API is not available in Electron environment');
       }
     } else {
-      console.log('Running in web mode, Electron API not expected');
+      console.error('Not running in Electron. The UI Development Kit runs only as an Electron app.');
     }
   }
 }
